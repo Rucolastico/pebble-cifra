@@ -1,0 +1,85 @@
+{
+  "name": "cifra",
+  "author": "Rucolastico",
+  "version": "1.2.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.1.0"
+  },
+  "pebble": {
+    "displayName": "Cifra",
+    "uuid": "8d6cbd85-acbd-47ad-9256-cb927525d424",
+    "sdkVersion": "3",
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "messageKeys": [
+      "TEMP",
+      "CIELO",
+      "MAXT",
+      "MINT",
+      "LLUVIA",
+      "LLUVIA_INICIO",
+      "PEDIR",
+      "MODO",
+      "COLOR_FONDO",
+      "COLOR_NUMERO",
+      "COLOR_TEXTO",
+      "CLIMA_VISTA",
+      "AVISO_LLUVIA",
+      "UMBRAL_LLUVIA",
+      "VENTANA_LLUVIA",
+      "HUMEDAD",
+      "MOSTRAR_HUMEDAD",
+      "BAT_TEL",
+      "NOTIF",
+      "RELLENO",
+      "COLOR_RELLENO",
+      "META_PASOS",
+      "FILA_PASOS",
+      "FILA_FC",
+      "FILA_BAT_RELOJ",
+      "FILA_BAT_TEL",
+      "PUNTO_NOTIF",
+      "NOTIF_EXCLUIDAS",
+      "AVISO_BAT_TEL",
+      "UMBRAL_BAT_TEL",
+      "RENGLON_1",
+      "RENGLON_2",
+      "RENGLON_3",
+      "RENGLON_4",
+      "IDIOMA"
+    ],
+    "resources": {
+      "media": []
+    },
+    "enableMultiJS": true,
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "Weather where you are · El clima donde estás",
+        "required": false
+      },
+      {
+        "name": "Health",
+        "reason": "Steps and heart rate · Pasos y frecuencia cardiaca",
+        "required": false
+      },
+      {
+        "name": "Notifications",
+        "reason": "Count pending notifications, never their content · Contar notificaciones pendientes, nunca su contenido",
+        "required": false
+      }
+    ]
+  },
+  "description": "Typographic watchface for Pebble Time 2"
+}

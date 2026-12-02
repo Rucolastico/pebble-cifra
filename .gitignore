@@ -1,0 +1,10 @@
+build/
+node_modules/
+.lock-waf*
+screenshots/
+.vista/
+*.orig
+vistas/
+herramientas/maqueta_eventos.py
+__pycache__/
+tienda/reddit.md
