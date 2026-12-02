@@ -41,7 +41,7 @@ Herramientas:
 
 ## Créditos y licencia
 
-Inspirada en [Bold Hour](https://github.com/yanatan16/pebble-bold-hour) de Jon Elsen. El código es propio, con licencia [MIT](LICENSE).
+Inspirada en [Bold Hour](https://github.com/yanatan16/pebble-bold-hour) de Jon Eisen (yanatan16). El código es propio, con licencia [MIT](LICENSE).
 
 ---
 
@@ -88,4 +88,4 @@ Tools:
 
 ## Credits and license
 
-Inspired by [Bold Hour](https://github.com/yanatan16/pebble-bold-hour) by Jon Elsen. The code is original and released under the [MIT](LICENSE) license.
+Inspired by [Bold Hour](https://github.com/yanatan16/pebble-bold-hour) by Jon Eisen (yanatan16). The code is original and released under the [MIT](LICENSE) license.
