@@ -10,10 +10,15 @@ OUT = os.path.join(RAIZ, 'tienda')
 CAP = os.path.join(OUT, 'capturas')
 os.makedirs(CAP, exist_ok=True)
 
-# capturas fijas (el nombre empieza por la plataforma, como pide la tienda)
-for n, (esc, nombre) in enumerate([('06', 'fecha-clima'), ('08', 'llenado'), ('10', 'renglones'),
-                                   ('12', 'avisos'), ('16', 'colores')], 1):
-    shutil.copy(os.path.join(ESC, esc + '.png'), os.path.join(CAP, f'emery_{n}_{nombre}.png'))
+# capturas fijas, con horas distintas (escenas de herramientas/escenas_tienda.sh);
+# el nombre empieza por la plataforma, como pide la tienda
+for f in os.listdir(CAP):
+    if f.endswith('.png'):
+        os.remove(os.path.join(CAP, f))
+ESC2 = os.path.join(RAIZ, 'vistas', 'tienda2')
+for n, (esc, nombre) in enumerate([('1', 'clasica'), ('2', 'llenado'), ('3', 'renglones'),
+                                   ('5', 'minutos-grandes'), ('6', 'colores')], 1):
+    shutil.copy(os.path.join(ESC2, esc + '.png'), os.path.join(CAP, f'emery_{n}_{nombre}.png'))
 
 # GIF a tamaño real, sin leyendas
 orden = [('01', 900), ('03', 700), ('05', 900), ('06', 1400), ('08', 1400), ('09', 1200),
