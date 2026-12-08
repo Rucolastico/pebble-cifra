@@ -327,20 +327,6 @@ static int hora12(void) {
   return h == 0 ? 12 : h;
 }
 
-// Columna de los renglones de abajo: en el 4 y el 7 el hueco se abre hasta
-// el borde izquierdo, así que el texto se centra en lo que queda libre.
-static int columna_abajo(int ancho, int hora, const Geo *g) {
-  if (hora == 4 || hora == 7) {
-    int libre = ancho - MARGEN - g->barra;
-    return (libre - CAJA_AN) / 2;
-  }
-  return columna(ancho, hora);
-}
-
-// Columna de los minutos: en el 7 comparten el hueco con los renglones.
-static int columna_arriba(int ancho, int hora, const Geo *g) {
-  return hora == 7 ? columna_abajo(ancho, hora, g) : columna(ancho, hora);
-}
 
 static void pintar_numero(GContext *ctx, GRect b, const Geo *g, GColor tinta) {
   int hora = hora12();
@@ -469,7 +455,7 @@ typedef struct {
   Geo g;
   Renglon r[MAX_RENGLONES];
   int n;
-  int x, x_abajo;  // columnas de los minutos y de los renglones
+  int x;  // columna de los minutos y los renglones, siempre alineados
 } Lamina;
 
 static void calcular(Lamina *l, Layer *capa_raiz) {
@@ -478,8 +464,7 @@ static void calcular(Lamina *l, Layer *capa_raiz) {
   int cabe = renglones_que_caben(l->b.size.h);
   if (l->n > cabe) l->n = cabe;
   l->g = geometria(l->b.size.h, l->n < 2 ? 2 : l->n);
-  l->x = columna_arriba(l->b.size.w, hora12(), &l->g);
-  l->x_abajo = columna_abajo(l->b.size.w, hora12(), &l->g);
+  l->x = columna(l->b.size.w, hora12());
 }
 
 // ------------------------------------------------------------ llenado ----
@@ -545,7 +530,7 @@ static void dibujar_textos(Layer *capa, GContext *ctx) {
   Lamina l;
   calcular(&l, capa);
   Geo *g = &l.g;
-  int x = l.x, xa = l.x_abajo, n = l.n;
+  int x = l.x, n = l.n;
 
   // minutos
   char txt[4];
@@ -558,19 +543,19 @@ static void dibujar_textos(Layer *capa, GContext *ctx) {
   // renglones de abajo
   if (n <= 2) {
     // misma posición que la versión original
-    escribir(ctx, l.r[0].txt, GRect(xa, g->l_y + 4, CAJA_AN, FILA), 3, l.r[0].icono);
+    escribir(ctx, l.r[0].txt, GRect(x, g->l_y + 4, CAJA_AN, FILA), 3, l.r[0].icono);
     if (n == 2)
-      escribir(ctx, l.r[1].txt, GRect(xa, g->l_y + g->l_al - 19, CAJA_AN, FILA), 3,
+      escribir(ctx, l.r[1].txt, GRect(x, g->l_y + g->l_al - 19, CAJA_AN, FILA), 3,
                l.r[1].icono);
   } else {
     int y = g->l_y + 4;
     for (int i = 0; i < n; i++, y += FILA + 3)
-      escribir(ctx, l.r[i].txt, GRect(xa, y, CAJA_AN, FILA), 3, l.r[i].icono);
+      escribir(ctx, l.r[i].txt, GRect(x, y, CAJA_AN, FILA), 3, l.r[i].icono);
   }
 
   // batería baja del reloj: una rayita al pie del hueco de abajo
   if (s_bateria <= 20)
-    graphics_fill_rect(ctx, GRect(xa + CAJA_AN / 4, g->l_y + g->l_al + 1, CAJA_AN / 2, 2), 0,
+    graphics_fill_rect(ctx, GRect(x + CAJA_AN / 4, g->l_y + g->l_al + 1, CAJA_AN / 2, 2), 0,
                        GCornerNone);
 }
 
