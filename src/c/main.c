@@ -226,6 +226,7 @@ static void escribir(GContext *ctx, const char *s, GRect r, int c, int icono) {
 // abajo. Con 2 renglones y la pantalla completa da la geometría original.
 typedef struct {
   int u_y, l_y, l_al;
+  int barra;  // grosor de los trazos horizontales
 } Geo;
 
 static int alto_l(int filas) {
@@ -249,6 +250,7 @@ static Geo geometria(int alto, int filas) {
   Geo g = {.l_al = alto_l(filas)};
   int barra = barra_de(alto, filas);
   if (barra < 8) barra = 8;
+  g.barra = barra;
   g.u_y = MARGEN + barra + RESPIRO;
   g.l_y = g.u_y + U_AL + RESPIRO + barra + RESPIRO;
   return g;
@@ -281,13 +283,19 @@ static void cifra_bloque(GContext *ctx, int d, GRect c, int x, const Geo *g, GCo
       rect(ctx, GRect(u.origin.x, u.origin.y, u.size.w, l.origin.y + l.size.h - u.origin.y),
            RADIO);
       break;
-    case 4:
-      rect(ctx, GRect(u.origin.x, c.origin.y - 8, u.size.w, u_abajo - c.origin.y + 8), RADIO);
-      rect(ctx, GRect(izq, l.origin.y, l_der - izq, abajo - l.origin.y), RADIO);
+    case 4: {
+      // palos verticales y barra horizontal del mismo grosor
+      int a_izq = c.origin.x + g->barra, a_der = c.origin.x + c.size.w - g->barra;
+      rect(ctx, GRect(a_izq, c.origin.y - 8, a_der - a_izq, u_abajo - c.origin.y + 8), RADIO);
+      rect(ctx, GRect(izq, l.origin.y, a_der - izq, abajo - l.origin.y), RADIO);
       break;
-    case 7:
-      rect(ctx, GRect(izq, u.origin.y, u_der - izq, abajo - u.origin.y), RADIO);
+    }
+    case 7: {
+      // el palo es tan grueso como la barra de arriba
+      int a_der = c.origin.x + c.size.w - g->barra;
+      rect(ctx, GRect(izq, u.origin.y, a_der - izq, abajo - u.origin.y), RADIO);
       break;
+    }
     default:
       rect(ctx, u, RADIO);
       rect(ctx, l, RADIO);
@@ -317,6 +325,21 @@ static int columna(int ancho, int hora) {
 static int hora12(void) {
   int h = s_hora % 12;
   return h == 0 ? 12 : h;
+}
+
+// Columna de los renglones de abajo: en el 4 y el 7 el hueco se abre hasta
+// el borde izquierdo, así que el texto se centra en lo que queda libre.
+static int columna_abajo(int ancho, int hora, const Geo *g) {
+  if (hora == 4 || hora == 7) {
+    int libre = ancho - MARGEN - g->barra;
+    return (libre - CAJA_AN) / 2;
+  }
+  return columna(ancho, hora);
+}
+
+// Columna de los minutos: en el 7 comparten el hueco con los renglones.
+static int columna_arriba(int ancho, int hora, const Geo *g) {
+  return hora == 7 ? columna_abajo(ancho, hora, g) : columna(ancho, hora);
 }
 
 static void pintar_numero(GContext *ctx, GRect b, const Geo *g, GColor tinta) {
@@ -446,7 +469,7 @@ typedef struct {
   Geo g;
   Renglon r[MAX_RENGLONES];
   int n;
-  int x;
+  int x, x_abajo;  // columnas de los minutos y de los renglones
 } Lamina;
 
 static void calcular(Lamina *l, Layer *capa_raiz) {
@@ -455,7 +478,8 @@ static void calcular(Lamina *l, Layer *capa_raiz) {
   int cabe = renglones_que_caben(l->b.size.h);
   if (l->n > cabe) l->n = cabe;
   l->g = geometria(l->b.size.h, l->n < 2 ? 2 : l->n);
-  l->x = columna(l->b.size.w, hora12());
+  l->x = columna_arriba(l->b.size.w, hora12(), &l->g);
+  l->x_abajo = columna_abajo(l->b.size.w, hora12(), &l->g);
 }
 
 // ------------------------------------------------------------ llenado ----
@@ -521,7 +545,7 @@ static void dibujar_textos(Layer *capa, GContext *ctx) {
   Lamina l;
   calcular(&l, capa);
   Geo *g = &l.g;
-  int x = l.x, n = l.n;
+  int x = l.x, xa = l.x_abajo, n = l.n;
 
   // minutos
   char txt[4];
@@ -534,19 +558,19 @@ static void dibujar_textos(Layer *capa, GContext *ctx) {
   // renglones de abajo
   if (n <= 2) {
     // misma posición que la versión original
-    escribir(ctx, l.r[0].txt, GRect(x, g->l_y + 4, CAJA_AN, FILA), 3, l.r[0].icono);
+    escribir(ctx, l.r[0].txt, GRect(xa, g->l_y + 4, CAJA_AN, FILA), 3, l.r[0].icono);
     if (n == 2)
-      escribir(ctx, l.r[1].txt, GRect(x, g->l_y + g->l_al - 19, CAJA_AN, FILA), 3,
+      escribir(ctx, l.r[1].txt, GRect(xa, g->l_y + g->l_al - 19, CAJA_AN, FILA), 3,
                l.r[1].icono);
   } else {
     int y = g->l_y + 4;
     for (int i = 0; i < n; i++, y += FILA + 3)
-      escribir(ctx, l.r[i].txt, GRect(x, y, CAJA_AN, FILA), 3, l.r[i].icono);
+      escribir(ctx, l.r[i].txt, GRect(xa, y, CAJA_AN, FILA), 3, l.r[i].icono);
   }
 
   // batería baja del reloj: una rayita al pie del hueco de abajo
   if (s_bateria <= 20)
-    graphics_fill_rect(ctx, GRect(x + CAJA_AN / 4, g->l_y + g->l_al + 1, CAJA_AN / 2, 2), 0,
+    graphics_fill_rect(ctx, GRect(xa + CAJA_AN / 4, g->l_y + g->l_al + 1, CAJA_AN / 2, 2), 0,
                        GCornerNone);
 }
 

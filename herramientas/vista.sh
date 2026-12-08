@@ -21,7 +21,7 @@ fi
 [ -n "${DEMO_RENGLONES:-}" ] && sed -i "1i #define DEMO_RENGLONES $DEMO_RENGLONES" "$C"
 if [ -n "${6:-}" ]; then sed -i "1i #define DEMO_RELLENO $6\n#define DEMO_EXTRAS ${7:-0}" "$C"; fi
 pebble clean >/dev/null 2>&1
-pebble build >build/vista.log 2>&1 || { grep -E "error" build/vista.log; exit 1; }
+pebble build >vistas/vista.log 2>&1 || { grep -E "error" vistas/vista.log; exit 1; }
 pebble install --emulator "$P" >/dev/null 2>&1
 pebble emu-set-timeline-quick-view --emulator "$P" "${5:-off}" >/dev/null 2>&1 || true
 sleep 2
