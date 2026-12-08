@@ -310,7 +310,7 @@ static void cifra_bloque(GContext *ctx, int d, GRect c, int x, const Geo *g, GCo
 // Columna de los huecos para la hora (1–12).
 static int columna(int ancho, int hora) {
   const int an = ancho - 2 * MARGEN, uno = 44, sep = 8;
-  if (hora == 1) return MARGEN + 48 + 12;
+  if (hora == 1) return (MARGEN + 48 + ancho - CAJA_AN) / 2;  // centro del hueco
   if (hora == 11) {
     int libre = MARGEN + 2 * uno + sep;
     return libre + (ancho - MARGEN - libre - CAJA_AN) / 2;
@@ -537,7 +537,14 @@ static void dibujar_relleno(Layer *capa, GContext *ctx) {
 
 typedef struct {
   int y_min, y_ren;
+  int c_min;  // tamaño del cuadrito de los minutos
 } Colocacion;
+
+// A la 1 y a las 11 les sobra espacio: ahí los minutos crecen hasta 13 px
+// por cuadrito, con al menos 10 px a cada lado y 6 px entre cosas.
+#define C_MIN 7
+#define C_MIN_GRANDE 13
+#define ANCHO_MIN(c) (7 * (c))
 
 static int alto_renglones(int n) { return n > 0 ? n * ALTO_REN + (n - 1) * ENTRE_REN : 0; }
 
@@ -558,11 +565,20 @@ static Colocacion colocar(const Lamina *l) {
   } else if (d == 4) {
     a1 = 0, b2 = alto;
   }
-  Colocacion c;
+  Colocacion c = {.c_min = C_MIN};
+  if (hora == 1 || hora == 11) {
+    int libre = l->b.size.w - MARGEN - (hora == 1 ? MARGEN + 48 : MARGEN + 2 * 44 + 8);
+    for (int k = C_MIN_GRANDE; k > C_MIN; k--)
+      if (ANCHO_MIN(k) <= libre - 20 && 5 * k + hr + 3 * 6 <= b2 - a1) {
+        c.c_min = k;
+        break;
+      }
+  }
+  int alto_min = 5 * c.c_min;
   if (uno_solo) {
-    int hueco = (b2 - a1 - ALTO_MIN - hr) / 3;
+    int hueco = (b2 - a1 - alto_min - hr) / 3;
     c.y_min = a1 + hueco;
-    c.y_ren = c.y_min + ALTO_MIN + hueco;
+    c.y_ren = c.y_min + alto_min + hueco;
   } else {
     c.y_min = (a1 + b1 - ALTO_MIN) / 2;
     c.y_ren = (a2 + b2 - hr) / 2;
@@ -580,7 +596,7 @@ static void dibujar_textos(Layer *capa, GContext *ctx) {
   char txt[4];
   snprintf(txt, sizeof txt, "%02d", s_min);
   graphics_context_set_fill_color(ctx, s_conectado ? s_aj.texto : color_tenue());
-  escribir(ctx, txt, GRect(x, c.y_min, CAJA_AN, ALTO_MIN), 7, -1);
+  escribir(ctx, txt, GRect(x, c.y_min, CAJA_AN, 5 * c.c_min), c.c_min, -1);
 
   // renglones
   graphics_context_set_fill_color(ctx, s_aj.texto);
