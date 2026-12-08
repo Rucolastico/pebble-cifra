@@ -6,7 +6,7 @@ Carátula tipográfica para el Pebble Time 2. *A typographic watchface for the P
   <img src="tienda/promo_es.gif" alt="Cifra en el Pebble Time 2" width="300">
 </p>
 
-<!-- [Instálala desde la tienda de Pebble](https://apps.repebble.com/…) -->
+[Instálala desde la tienda de Pebble](https://apps.repebble.com/29549dd8ba2c481ebc1cb760).
 
 La hora es un bloque gigante. Los minutos van en el hueco de arriba; la fecha y el clima, en el de abajo. Cuando hay más cosas que mostrar, los huecos crecen y el número se acomoda alrededor.
 
@@ -54,6 +54,8 @@ A typographic watchface for the Pebble Time 2. *Cifra* is Spanish for "digit".
 <p align="center">
   <img src="tienda/promo_en.gif" alt="Cifra on the Pebble Time 2" width="300">
 </p>
+
+[Get it on the Pebble appstore](https://apps.repebble.com/29549dd8ba2c481ebc1cb760).
 
 The hour is one giant block. The minutes sit in the top hole, and the date and weather in the bottom one. When there's more to show, the holes grow and the number makes room.
 
