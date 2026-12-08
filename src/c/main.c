@@ -526,6 +526,26 @@ static void dibujar_relleno(Layer *capa, GContext *ctx) {
   s_dy = 0;
 }
 
+// Altura de los minutos. En el 7 y el 4 su hueco no es una caja cerrada: se
+// centran de arriba abajo en el espacio libre (en el 7, entre la barra y la
+// fecha; en el 4, entre el borde de arriba y la barra horizontal).
+static int y_minutos(const Geo *g) {
+  int arriba, abajo;
+  switch (hora12()) {
+    case 7:
+      arriba = g->u_y - RESPIRO;
+      abajo = g->l_y - RESPIRO;
+      break;
+    case 4:
+      arriba = 0;
+      abajo = g->u_y + U_AL + RESPIRO;
+      break;
+    default:
+      return g->u_y;
+  }
+  return (arriba + abajo - U_AL) / 2;
+}
+
 static void dibujar_textos(Layer *capa, GContext *ctx) {
   Lamina l;
   calcular(&l, capa);
@@ -536,7 +556,7 @@ static void dibujar_textos(Layer *capa, GContext *ctx) {
   char txt[4];
   snprintf(txt, sizeof txt, "%02d", s_min);
   graphics_context_set_fill_color(ctx, s_conectado ? s_aj.texto : color_tenue());
-  escribir(ctx, txt, GRect(x, g->u_y, CAJA_AN, U_AL), 7, -1);
+  escribir(ctx, txt, GRect(x, y_minutos(g), CAJA_AN, U_AL), 7, -1);
 
   graphics_context_set_fill_color(ctx, s_aj.texto);
 
