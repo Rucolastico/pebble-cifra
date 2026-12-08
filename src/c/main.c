@@ -526,57 +526,71 @@ static void dibujar_relleno(Layer *capa, GContext *ctx) {
   s_dy = 0;
 }
 
-// Altura de los minutos. En el 7 y el 4 su hueco no es una caja cerrada: se
-// centran de arriba abajo en el espacio libre (en el 7, entre la barra y la
-// fecha; en el 4, entre el borde de arriba y la barra horizontal).
-static int y_minutos(const Geo *g) {
-  int arriba, abajo;
-  switch (hora12()) {
-    case 7:
-      arriba = g->u_y - RESPIRO;
-      abajo = g->l_y - RESPIRO;
-      break;
-    case 4:
-      arriba = 0;
-      abajo = g->u_y + U_AL + RESPIRO;
-      break;
-    default:
-      return g->u_y;
+// ------------------------------------------------- texto flotante ----
+// El texto flota en el espacio que deja cada número: si los minutos y los
+// renglones comparten un solo hueco (el 0, el 7, la 1, el 11), se reparten
+// con la misma separación arriba, en medio y abajo; si tienen huecos
+// distintos, cada cosa se centra en el suyo.
+#define ALTO_MIN 35  // 5 cuadritos de 7 px
+#define ALTO_REN 15  // 5 cuadritos de 3 px
+#define ENTRE_REN 3
+
+typedef struct {
+  int y_min, y_ren;
+} Colocacion;
+
+static int alto_renglones(int n) { return n > 0 ? n * ALTO_REN + (n - 1) * ENTRE_REN : 0; }
+
+static Colocacion colocar(const Lamina *l) {
+  const Geo *g = &l->g;
+  int alto = l->b.size.h, hr = alto_renglones(l->n);
+  int hora = hora12(), d = hora >= 10 ? hora % 10 : hora;
+  // huecos: [a1, b1] para los minutos y [a2, b2] para los renglones
+  int a1 = g->u_y - RESPIRO, b1 = g->u_y + U_AL + RESPIRO;
+  int a2 = g->l_y - RESPIRO, b2 = g->l_y + g->l_al + RESPIRO;
+  bool uno_solo = false;
+  if (hora == 1 || hora == 11) {
+    a1 = 0, b2 = alto, uno_solo = true;
+  } else if (d == 0) {
+    uno_solo = true;
+  } else if (d == 7) {
+    b2 = alto, uno_solo = true;
+  } else if (d == 4) {
+    a1 = 0, b2 = alto;
   }
-  return (arriba + abajo - U_AL) / 2;
+  Colocacion c;
+  if (uno_solo) {
+    int hueco = (b2 - a1 - ALTO_MIN - hr) / 3;
+    c.y_min = a1 + hueco;
+    c.y_ren = c.y_min + ALTO_MIN + hueco;
+  } else {
+    c.y_min = (a1 + b1 - ALTO_MIN) / 2;
+    c.y_ren = (a2 + b2 - hr) / 2;
+  }
+  return c;
 }
 
 static void dibujar_textos(Layer *capa, GContext *ctx) {
   Lamina l;
   calcular(&l, capa);
-  Geo *g = &l.g;
+  Colocacion c = colocar(&l);
   int x = l.x, n = l.n;
 
   // minutos
   char txt[4];
   snprintf(txt, sizeof txt, "%02d", s_min);
   graphics_context_set_fill_color(ctx, s_conectado ? s_aj.texto : color_tenue());
-  escribir(ctx, txt, GRect(x, y_minutos(g), CAJA_AN, U_AL), 7, -1);
+  escribir(ctx, txt, GRect(x, c.y_min, CAJA_AN, ALTO_MIN), 7, -1);
 
+  // renglones
   graphics_context_set_fill_color(ctx, s_aj.texto);
+  int y = c.y_ren;
+  for (int i = 0; i < n; i++, y += ALTO_REN + ENTRE_REN)
+    escribir(ctx, l.r[i].txt, GRect(x, y, CAJA_AN, ALTO_REN), 3, l.r[i].icono);
 
-  // renglones de abajo
-  if (n <= 2) {
-    // misma posición que la versión original
-    escribir(ctx, l.r[0].txt, GRect(x, g->l_y + 4, CAJA_AN, FILA), 3, l.r[0].icono);
-    if (n == 2)
-      escribir(ctx, l.r[1].txt, GRect(x, g->l_y + g->l_al - 19, CAJA_AN, FILA), 3,
-               l.r[1].icono);
-  } else {
-    int y = g->l_y + 4;
-    for (int i = 0; i < n; i++, y += FILA + 3)
-      escribir(ctx, l.r[i].txt, GRect(x, y, CAJA_AN, FILA), 3, l.r[i].icono);
-  }
-
-  // batería baja del reloj: una rayita al pie del hueco de abajo
+  // batería baja del reloj: una rayita debajo de los renglones
   if (s_bateria <= 20)
-    graphics_fill_rect(ctx, GRect(x + CAJA_AN / 4, g->l_y + g->l_al + 1, CAJA_AN / 2, 2), 0,
-                       GCornerNone);
+    graphics_fill_rect(ctx, GRect(x + CAJA_AN / 4, y + 1, CAJA_AN / 2, 2), 0, GCornerNone);
 }
 
 // ------------------------------------------------------------- salud -----
