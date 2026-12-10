@@ -283,19 +283,14 @@ static void cifra_bloque(GContext *ctx, int d, GRect c, int x, const Geo *g, GCo
       rect(ctx, GRect(u.origin.x, u.origin.y, u.size.w, l.origin.y + l.size.h - u.origin.y),
            RADIO);
       break;
-    case 4: {
-      // palos verticales y barra horizontal del mismo grosor
-      int a_izq = c.origin.x + g->barra, a_der = c.origin.x + c.size.w - g->barra;
-      rect(ctx, GRect(a_izq, c.origin.y - 8, a_der - a_izq, u_abajo - c.origin.y + 8), RADIO);
-      rect(ctx, GRect(izq, l.origin.y, a_der - izq, abajo - l.origin.y), RADIO);
+    case 4:
+      // palos tan anchos como el resto de las cifras
+      rect(ctx, GRect(u.origin.x, c.origin.y - 8, u.size.w, u_abajo - c.origin.y + 8), RADIO);
+      rect(ctx, GRect(izq, l.origin.y, l_der - izq, abajo - l.origin.y), RADIO);
       break;
-    }
-    case 7: {
-      // el palo es tan grueso como la barra de arriba
-      int a_der = c.origin.x + c.size.w - g->barra;
-      rect(ctx, GRect(izq, u.origin.y, a_der - izq, abajo - u.origin.y), RADIO);
+    case 7:
+      rect(ctx, GRect(izq, u.origin.y, u_der - izq, abajo - u.origin.y), RADIO);
       break;
-    }
     default:
       rect(ctx, u, RADIO);
       rect(ctx, l, RADIO);
@@ -541,9 +536,11 @@ typedef struct {
 } Colocacion;
 
 // A la 1 y a las 11 les sobra espacio: ahí los minutos crecen hasta 13 px
-// por cuadrito, con al menos 10 px a cada lado y 6 px entre cosas.
+// por cuadrito a la 1 y 9 px a las 11, con al menos 10 px a cada lado y
+// 6 px entre cosas.
 #define C_MIN 7
 #define C_MIN_GRANDE 13
+#define C_MIN_ONCE 9
 #define ANCHO_MIN(c) (7 * (c))
 
 static int alto_renglones(int n) { return n > 0 ? n * ALTO_REN + (n - 1) * ENTRE_REN : 0; }
@@ -568,7 +565,7 @@ static Colocacion colocar(const Lamina *l) {
   Colocacion c = {.c_min = C_MIN};
   if (hora == 1 || hora == 11) {
     int libre = l->b.size.w - MARGEN - (hora == 1 ? MARGEN + 48 : MARGEN + 2 * 44 + 8);
-    for (int k = C_MIN_GRANDE; k > C_MIN; k--)
+    for (int k = hora == 1 ? C_MIN_GRANDE : C_MIN_ONCE; k > C_MIN; k--)
       if (ANCHO_MIN(k) <= libre - 20 && 5 * k + hr + 3 * 6 <= b2 - a1) {
         c.c_min = k;
         break;
