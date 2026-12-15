@@ -215,6 +215,7 @@ static void escribir(GContext *ctx, const char *s, GRect r, int c, int icono) {
 // ------------------------------------------------------ hora de bloque ----
 #define MARGEN 2
 #define RADIO 8
+#define RADIO_HUECO 14  // esquinas de los huecos de las cifras de bloque
 #define RANURA 12
 #define RESPIRO 5
 #define CAJA_AN 76
@@ -288,27 +289,41 @@ static void cifra_bloque(GContext *ctx, int d, GRect c, int x, const Geo *g, GCo
   switch (d) {
     case 0:
       rect(ctx, GRect(u.origin.x, u.origin.y, u.size.w, l.origin.y + l.size.h - u.origin.y),
-           RADIO);
+           RADIO_HUECO);
       break;
     case 4:
       // palos tan anchos como el resto de las cifras
-      rect(ctx, GRect(u.origin.x, c.origin.y - 8, u.size.w, u_abajo - c.origin.y + 8), RADIO);
-      rect(ctx, GRect(izq, l.origin.y, l_der - izq, abajo - l.origin.y), RADIO);
+      rect(ctx, GRect(u.origin.x, c.origin.y - 8, u.size.w, u_abajo - c.origin.y + 8), RADIO_HUECO);
+      rect(ctx, GRect(izq, l.origin.y, l_der - izq, abajo - l.origin.y), RADIO_HUECO);
       break;
     case 7: {
       int arriba = c.origin.y + barra_siete(c.origin.x + c.size.w + MARGEN, x);
       if (arriba < u.origin.y) arriba = u.origin.y;
-      rect(ctx, GRect(izq, arriba, u_der - izq, abajo - arriba), RADIO);
+      rect(ctx, GRect(izq, arriba, u_der - izq, abajo - arriba), RADIO_HUECO);
       break;
     }
       break;
     default:
-      rect(ctx, u, RADIO);
-      rect(ctx, l, RADIO);
-      if (d == 6 || d == 5) rect(ctx, u_a_der, RADIO);
-      if (d == 2 || d == 3) rect(ctx, u_a_izq, RADIO);
-      if (d == 2) rect(ctx, l_a_der, RADIO);
-      if (d == 3 || d == 5 || d == 9) rect(ctx, l_a_izq, RADIO);
+      rect(ctx, u, RADIO_HUECO);
+      rect(ctx, l, RADIO_HUECO);
+      // donde sale una ranura, la esquina del hueco va recta para unirse a ella
+      const int R = RADIO_HUECO;
+      if (d == 6 || d == 5) {
+        rect(ctx, u_a_der, RADIO);
+        rect(ctx, GRect(u_der - R, u_abajo - R, R, R), 0);
+      }
+      if (d == 2 || d == 3) {
+        rect(ctx, u_a_izq, RADIO);
+        rect(ctx, GRect(u.origin.x, u_abajo - R, R, R), 0);
+      }
+      if (d == 2) {
+        rect(ctx, l_a_der, RADIO);
+        rect(ctx, GRect(l_der - R, l.origin.y, R, R), 0);
+      }
+      if (d == 3 || d == 5 || d == 9) {
+        rect(ctx, l_a_izq, RADIO);
+        rect(ctx, GRect(l.origin.x, l.origin.y, R, R), 0);
+      }
       break;
   }
 }
