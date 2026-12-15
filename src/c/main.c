@@ -256,10 +256,11 @@ static Geo geometria(int alto, int filas) {
   return g;
 }
 
-// El 7 tiene la barra de arriba tan gruesa como su palo: ancho de la pantalla
-// menos el borde derecho del hueco de los minutos.
-static int palo_siete(int ancho, int x) {
-  return ancho - MARGEN - (x + CAJA_AN + RESPIRO);
+// Grosor de la barra de arriba del 7: su palo mide el ancho de la pantalla
+// menos el borde derecho del hueco de los minutos, y la barra 7 px menos para
+// que se vean parejos (un trazo horizontal se ve más grueso que uno vertical).
+static int barra_siete(int ancho, int x) {
+  return ancho - MARGEN - (x + CAJA_AN + RESPIRO) - 7;
 }
 
 // Todo el dibujo del número pasa por aquí: s_dy desplaza hacia arriba para
@@ -295,7 +296,7 @@ static void cifra_bloque(GContext *ctx, int d, GRect c, int x, const Geo *g, GCo
       rect(ctx, GRect(izq, l.origin.y, l_der - izq, abajo - l.origin.y), RADIO);
       break;
     case 7: {
-      int arriba = c.origin.y + palo_siete(c.origin.x + c.size.w + MARGEN, x);
+      int arriba = c.origin.y + barra_siete(c.origin.x + c.size.w + MARGEN, x);
       if (arriba < u.origin.y) arriba = u.origin.y;
       rect(ctx, GRect(izq, arriba, u_der - izq, abajo - arriba), RADIO);
       break;
@@ -570,7 +571,7 @@ static Colocacion colocar(const Lamina *l) {
   } else if (d == 0) {
     uno_solo = true;
   } else if (d == 7) {
-    int arriba = MARGEN + palo_siete(l->b.size.w, columna(l->b.size.w, hora));
+    int arriba = MARGEN + barra_siete(l->b.size.w, columna(l->b.size.w, hora));
     if (arriba > a1) a1 = arriba;
     b2 = alto, uno_solo = true;
   } else if (d == 4) {
