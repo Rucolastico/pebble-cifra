@@ -256,6 +256,12 @@ static Geo geometria(int alto, int filas) {
   return g;
 }
 
+// El 7 tiene la barra de arriba tan gruesa como su palo: ancho de la pantalla
+// menos el borde derecho del hueco de los minutos.
+static int palo_siete(int ancho, int x) {
+  return ancho - MARGEN - (x + CAJA_AN + RESPIRO);
+}
+
 // Todo el dibujo del número pasa por aquí: s_dy desplaza hacia arriba para
 // la capa del llenado, cuyo origen no es el de la pantalla.
 static int s_dy = 0;
@@ -288,8 +294,12 @@ static void cifra_bloque(GContext *ctx, int d, GRect c, int x, const Geo *g, GCo
       rect(ctx, GRect(u.origin.x, c.origin.y - 8, u.size.w, u_abajo - c.origin.y + 8), RADIO);
       rect(ctx, GRect(izq, l.origin.y, l_der - izq, abajo - l.origin.y), RADIO);
       break;
-    case 7:
-      rect(ctx, GRect(izq, u.origin.y, u_der - izq, abajo - u.origin.y), RADIO);
+    case 7: {
+      int arriba = c.origin.y + palo_siete(c.origin.x + c.size.w + MARGEN, x);
+      if (arriba < u.origin.y) arriba = u.origin.y;
+      rect(ctx, GRect(izq, arriba, u_der - izq, abajo - arriba), RADIO);
+      break;
+    }
       break;
     default:
       rect(ctx, u, RADIO);
@@ -460,6 +470,8 @@ static void calcular(Lamina *l, Layer *capa_raiz) {
   if (l->n > cabe) l->n = cabe;
   l->g = geometria(l->b.size.h, l->n < 2 ? 2 : l->n);
   l->x = columna(l->b.size.w, hora12());
+  // en el 7 el texto se centra en el hueco, que llega hasta el borde izquierdo
+  if (hora12() == 7) l->x = (l->x + RESPIRO) / 2;
 }
 
 // ------------------------------------------------------------ llenado ----
@@ -535,8 +547,8 @@ typedef struct {
   int c_min;  // tamaño del cuadrito de los minutos
 } Colocacion;
 
-// A la 1 y a las 11 les sobra espacio: ahí los minutos crecen hasta 13 px
-// por cuadrito a la 1 y 9 px a las 11, con al menos 10 px a cada lado y
+// A la 1, las 7 y las 11 les sobra espacio: ahí los minutos crecen hasta 13 px
+// por cuadrito (9 px a las 11), con al menos 10 px a cada lado y
 // 6 px entre cosas.
 #define C_MIN 7
 #define C_MIN_GRANDE 13
@@ -558,14 +570,17 @@ static Colocacion colocar(const Lamina *l) {
   } else if (d == 0) {
     uno_solo = true;
   } else if (d == 7) {
+    int arriba = MARGEN + palo_siete(l->b.size.w, columna(l->b.size.w, hora));
+    if (arriba > a1) a1 = arriba;
     b2 = alto, uno_solo = true;
   } else if (d == 4) {
     a1 = 0, b2 = alto;
   }
   Colocacion c = {.c_min = C_MIN};
-  if (hora == 1 || hora == 11) {
-    int libre = l->b.size.w - MARGEN - (hora == 1 ? MARGEN + 48 : MARGEN + 2 * 44 + 8);
-    for (int k = hora == 1 ? C_MIN_GRANDE : C_MIN_ONCE; k > C_MIN; k--)
+  if (hora == 1 || hora == 11 || hora == 7) {
+    int libre = hora == 7 ? columna(l->b.size.w, 7) + CAJA_AN + RESPIRO
+              : l->b.size.w - MARGEN - (hora == 1 ? MARGEN + 48 : MARGEN + 2 * 44 + 8);
+    for (int k = hora == 11 ? C_MIN_ONCE : C_MIN_GRANDE; k > C_MIN; k--)
       if (ANCHO_MIN(k) <= libre - 20 && 5 * k + hr + 3 * 6 <= b2 - a1) {
         c.c_min = k;
         break;
