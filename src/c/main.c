@@ -457,7 +457,13 @@ static int armar_renglones(Renglon *r) {
     if (tl >= 0) {
       time_t tt = tl;
       if (tl <= time(NULL)) snprintf(t, sizeof t, "%s", idioma()->ahora);
-      else snprintf(t, sizeof t, "%d:00", localtime(&tt)->tm_hour);
+      else {
+        int h = localtime(&tt)->tm_hour;
+#ifdef DEMO_HORA
+        h = (s_hora + (tl - time(NULL) + 1800) / 3600) % 24;  // relativa a la hora fija
+#endif
+        snprintf(t, sizeof t, "%d:00", h);
+      }
       agregar(r, &n, IC_LLUVIA, t);
     }
   }

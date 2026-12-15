@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Capturas, GIF e iconos de la tienda a partir de vistas/promo_en/
-(correr antes: herramientas/promo.sh en)."""
+"""Capturas, GIF e iconos de la tienda (correr antes: herramientas/escenas_tienda.sh,
+y herramientas/promo.sh en para el icono)."""
 from PIL import Image, ImageDraw
 import os, shutil
 
@@ -16,18 +16,15 @@ for f in os.listdir(CAP):
     if f.endswith('.png'):
         os.remove(os.path.join(CAP, f))
 ESC2 = os.path.join(RAIZ, 'vistas', 'tienda2')
-for n, (esc, nombre) in enumerate([('1', 'clasica'), ('2', 'llenado'), ('3', 'renglones'),
-                                   ('5', 'minutos-grandes'), ('6', 'colores')], 1):
-    shutil.copy(os.path.join(ESC2, esc + '.png'), os.path.join(CAP, f'emery_{n}_{nombre}.png'))
+NOMBRES = ['llenado', 'ocho', 'nueve', 'doce', 'renglones', 'timeline', 'diez', 'clasica']
+for n, nombre in enumerate(NOMBRES, 1):
+    shutil.copy(os.path.join(ESC2, f'{n}.png'), os.path.join(CAP, f'emery_{n}_{nombre}.png'))
 
-# GIF a tamaño real, sin leyendas
-orden = [('01', 900), ('03', 700), ('05', 900), ('06', 1400), ('08', 1400), ('09', 1200),
-         ('10', 1500), ('11', 1300), ('12', 1500), ('13', 1400), ('14', 800), ('15', 800),
-         ('16', 800), ('17', 900), ('18', 1300)]
-cuadros = [Image.open(os.path.join(ESC, e + '.png')).convert('RGB') for e, _ in orden]
+# GIF a tamaño real con las mismas escenas
+cuadros = [Image.open(os.path.join(ESC2, f'{n}.png')).convert('RGB') for n in range(1, 9)]
 pal = [c.quantize(colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for c in cuadros]
 pal[0].save(os.path.join(CAP, 'emery_animado.gif'), save_all=True, append_images=pal[1:],
-            duration=[ms for _, ms in orden], loop=0, optimize=True)
+            duration=[1300] * len(pal), loop=0, optimize=True)
 
 # iconos en color: la carátula completa (10:08 con llenado) dentro de un bisel
 # oscuro; la escena «icono» sale de promo.sh
