@@ -39,6 +39,8 @@ typedef struct {
   // 1.2: idioma de los días. Cae en un byte que antes era relleno del
   // struct (y valía 0), así que quien venía de antes se queda en español.
   uint8_t idioma;
+  // 1.3: la fecha se puede quitar (un guardado viejo no llega aquí: queda en true)
+  bool fecha;
 } Ajustes;
 
 static Ajustes s_aj = {
@@ -47,6 +49,7 @@ static Ajustes s_aj = {
     .texto = {.argb = GColorWhiteARGB8},
     .clima_vista = CLIMA_ACTUAL,
     .aviso_lluvia = false,
+    .fecha = true,
     .umbral = 50,
     .ventana = 3,
     .humedad = false,
@@ -443,8 +446,10 @@ static void agregar_elegido(Renglon *r, int *n, int cual) {
 static int armar_renglones(Renglon *r) {
   int n = 0;
   char t[12];
-  snprintf(t, sizeof t, "%s %d", idioma()->dias[s_dia_sem], s_dia_mes);
-  agregar(r, &n, -1, t);
+  if (s_aj.fecha) {
+    snprintf(t, sizeof t, "%s %d", idioma()->dias[s_dia_sem], s_dia_mes);
+    agregar(r, &n, -1, t);
+  }
   int vista = s_aj.clima_vista;
   if (s_clima.hay && (vista == CLIMA_ACTUAL || vista == CLIMA_AMBOS)) {
     snprintf(t, sizeof t, "%d^", s_clima.temp);
@@ -723,6 +728,7 @@ static void al_recibir(DictionaryIterator *it, void *ctx) {
   LEER(RENGLON_3, s_aj.renglon[2], ajustes);
   LEER(RENGLON_4, s_aj.renglon[3], ajustes);
   LEER(IDIOMA, s_aj.idioma, ajustes);
+  LEER(FECHA, s_aj.fecha, ajustes);
   LEER(AVISO_BAT_TEL, s_aj.aviso_bat_tel, ajustes);
   LEER(UMBRAL_BAT_TEL, s_aj.umbral_bat_tel, ajustes);
 

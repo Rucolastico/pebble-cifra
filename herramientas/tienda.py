@@ -20,11 +20,14 @@ NOMBRES = ['llenado', 'ocho', 'nueve', 'doce', 'renglones', 'timeline', 'diez', 
 for n, nombre in enumerate(NOMBRES, 1):
     shutil.copy(os.path.join(ESC2, f'{n}.png'), os.path.join(CAP, f'emery_{n}_{nombre}.png'))
 
-# GIF a tamaño real con las mismas escenas
-cuadros = [Image.open(os.path.join(ESC2, f'{n}.png')).convert('RGB') for n in range(1, 9)]
+# GIF: todas las horas y luego las 10:25 sumando ajustes (vistas/gif_tienda/)
+GIF = os.path.join(RAIZ, 'vistas', 'gif_tienda')
+orden = [(f'a{n:02d}', 700) for n in range(1, 13)]
+orden += [('b0', 1300), ('a10', 1000), ('b1', 1000), ('b2', 900), ('b3', 900), ('b4', 900), ('b5', 900), ('b6', 2200)]
+cuadros = [Image.open(os.path.join(GIF, e + '.png')).convert('RGB') for e, _ in orden]
 pal = [c.quantize(colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for c in cuadros]
 pal[0].save(os.path.join(CAP, 'emery_animado.gif'), save_all=True, append_images=pal[1:],
-            duration=[1300] * len(pal), loop=0, optimize=True)
+            duration=[ms for _, ms in orden], loop=0, optimize=True)
 
 # iconos en color: la carátula completa (10:08 con llenado) dentro de un bisel
 # oscuro; la escena «icono» sale de promo.sh

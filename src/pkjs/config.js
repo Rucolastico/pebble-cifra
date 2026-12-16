@@ -73,6 +73,9 @@ module.exports = function (en) {
       "type": "section",
       "items": [
         { "type": "heading", "defaultValue": t("Abajo", "Bottom") },
+        { "type": "toggle", "messageKey": "FECHA", "label": t("Mostrar la fecha", "Show the date"), "defaultValue": true,
+          "description": t("Sin fecha, clima, renglones ni avisos quedan solo la hora y los minutos.",
+                           "With no date, weather, lines or alerts, only the hour and minutes are left.") },
         {
           "type": "select", "messageKey": "CLIMA_VISTA", "defaultValue": "0", "label": t("Clima, debajo de la fecha", "Weather, below the date"),
           "options": [
