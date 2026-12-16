@@ -20,6 +20,7 @@ La hora es un bloque gigante. Los minutos van en el hueco de arriba; la fecha y 
 - **Se comprime hacia arriba** cuando la timeline muestra un aviso.
 - **Sin teléfono**, los minutos se atenúan.
 - **Colores** de fondo, número, textos y llenado a tu gusto.
+- **Solo la hora**, si quieres: la fecha, el clima y los renglones se pueden quitar.
 
 El clima, la batería del teléfono y las notificaciones vienen de los plugins de la app Pebble (`Pebble.subscribeToSource`), así que no hace falta una clave de API.
 
@@ -69,6 +70,7 @@ The hour is one giant block. The minutes sit in the top hole, and the date and w
 - **Squeezes up** when a timeline peek is on screen.
 - **Phone disconnected?** The minutes dim.
 - **Your colors** for the background, number, text and fill.
+- **Just the time**, if you like: the date, weather and lines can all be turned off.
 
 Weather, phone battery and notifications come from the Pebble app's plugins (`Pebble.subscribeToSource`), so no API key is needed.
 
